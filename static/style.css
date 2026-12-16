@@ -1,0 +1,106 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--ink:light-dark(#16201f,#e8eeed);--sub:light-dark(#5b6766,#9fb0ae);--line:light-dark(#dde3e2,#26322f);--main:light-dark(#0e4d4a,#5fb8b0);--band:#0e4d4a;--acc:#ff6b4a;--soft:light-dark(#eef4f3,#17221f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Noto Serif KR",serif;margin:0;line-height:1.25}
+.tag{font-size:13px;font-weight:700;color:var(--main)}
+.note{font-size:13px;color:var(--sub)}
+.src{display:inline-block;font-size:12px;background:var(--soft);color:var(--main);padding:1px 8px;border-radius:10px;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 머리 */
+.top{border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.top .w{display:flex;justify-content:space-between;gap:12px;padding-block:8px;flex-wrap:wrap}
+.mast{padding:22px 20px 14px;text-align:center}
+.mast .logo{font-family:"Noto Serif KR",serif;font-size:clamp(32px,6vw,52px);font-weight:800;letter-spacing:-1px;color:var(--main);line-height:1.05;display:inline-block}
+.mast .logo:hover{text-decoration:none}
+.mast p{margin:6px 0 0;color:var(--sub);font-size:14px}
+nav{background:var(--band);position:sticky;top:0;z-index:5}
+nav .w{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav .w::-webkit-scrollbar{display:none}
+nav a{color:#fff;padding:13px 16px;font-weight:500;white-space:nowrap;flex:none}
+nav a:hover{background:#0b3e3c;text-decoration:none}
+nav a.on{box-shadow:inset 0 -3px 0 var(--acc)}
+@media(max-width:600px){
+ nav .w{padding:0 8px;gap:0;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+ nav a{padding:12px 11px;font-size:15px}
+ .top span:last-child{display:none}
+}
+
+/* 첫 화면 머리기사 */
+.lead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;padding:28px 20px 32px}
+.pic{margin:0;background:var(--soft);border-radius:4px;overflow:hidden;aspect-ratio:16/9;position:relative}
+.pic svg{width:100%;height:100%;display:block}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.lead h2{font-size:clamp(24px,3.4vw,38px);margin:8px 0 10px}
+.lead .sum{color:var(--sub);margin:0 0 10px}
+.latest h3{font-size:18px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+.latest ol{list-style:none;margin:0;padding:0;counter-reset:n}
+.latest li{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px minmax(0,1fr);counter-increment:n}
+.latest li::before{content:counter(n);font:800 20px "Noto Serif KR",serif;color:var(--acc)}
+.latest b{font-weight:500;display:block}
+@media(max-width:820px){.lead{grid-template-columns:minmax(0,1fr)}}
+
+/* 분야별 묶음 */
+.auto{font-size:13px;color:var(--sub);padding-top:14px;border-top:1px solid var(--line)}
+.secs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding-bottom:36px}
+.sec h3{font-size:20px;padding:18px 0 10px;border-bottom:3px solid var(--main);display:flex;justify-content:space-between;align-items:baseline}
+.sec h3 a{font:500 13px "Noto Sans KR",sans-serif;color:var(--sub)}
+.sec ul{list-style:none;margin:0;padding:0}
+.sec li{padding:12px 0;border-bottom:1px solid var(--line)}
+.sec li:first-child b{font-family:"Noto Serif KR",serif;font-size:18px;font-weight:600}
+.sec b{display:block;font-weight:500}
+.sec small{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.empty{color:var(--sub);font-size:14px;padding:12px 0}
+@media(max-width:980px){.secs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.secs{grid-template-columns:minmax(0,1fr)}}
+
+/* 교육원 소식 띠 */
+.people{background:var(--band);color:#fff}
+.people .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;padding-block:36px}
+.people h2{font-size:28px;color:#fff}
+.people p{color:#cfe5e2;margin:10px 0 0}
+.people .more{display:inline-block;margin-top:14px;color:#fff;font-weight:500;border-bottom:1px solid var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:#0b3e3c;padding:18px;border-radius:4px;display:block}
+.card span{font-size:13px;color:var(--acc);font-weight:700}
+.card b{display:block;font-family:"Noto Serif KR",serif;font-size:17px;margin:6px 0;font-weight:600}
+.card small{color:#cfe5e2}
+@media(max-width:820px){.people .w,.cards{grid-template-columns:minmax(0,1fr)}}
+
+/* 목록 페이지 */
+.page{padding:28px 20px 48px}
+.page>h1{font-size:clamp(26px,4vw,36px);padding-bottom:12px;border-bottom:3px solid var(--main);margin-bottom:6px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.list li.nothumb{grid-template-columns:minmax(0,1fr)}
+.list .th{width:120px;aspect-ratio:4/3;background:var(--soft);border-radius:4px;overflow:hidden}
+.list .th img{width:100%;height:100%;object-fit:cover}
+.list b{font-family:"Noto Serif KR",serif;font-size:18px;font-weight:600;display:block}
+.list p{margin:4px 0;color:var(--sub);font-size:15px}
+@media(max-width:560px){.list li{grid-template-columns:84px minmax(0,1fr);gap:12px}.list .th{width:84px}.list p{display:none}.list b{font-size:16px}}
+
+/* 기사 페이지 */
+.art{max-width:760px;margin:0 auto;padding:32px 20px 48px}
+.art h1{font-size:clamp(26px,4vw,38px);margin:8px 0 12px}
+.art .meta{font-size:14px;color:var(--sub);padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.art .body{font-size:17px;line-height:1.8}
+.art .body img{border-radius:4px;margin:16px 0}
+.art .thumb{float:right;width:160px;margin:0 0 12px 16px;border-radius:4px}
+.art .box{clear:both;margin-top:28px;padding:18px;background:var(--soft);border-radius:4px;font-size:15px}
+.btn{display:inline-block;margin-top:10px;background:var(--main);color:#fff;padding:11px 18px;border-radius:4px;font-weight:500}
+.btn:hover{text-decoration:none;opacity:.9}
+.rel{margin-top:36px}
+.rel h2{font-size:20px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+@media(max-width:560px){.art .thumb{width:110px}}
+
+/* 하단 */
+footer{border-top:3px solid var(--main);background:var(--soft);font-size:14px;color:var(--sub)}
+footer .w{padding-block:26px;display:grid;gap:14px}
+footer strong{color:var(--ink);font-family:"Noto Serif KR",serif;font-size:18px}
+footer dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px;margin:0}
+footer dl div{display:flex;gap:8px}
+footer dt{font-weight:700;color:var(--ink);flex:none}
+footer dd{margin:0}
