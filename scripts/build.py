@@ -123,7 +123,7 @@ def build_home():
 <p class="tag" style="margin:14px 0 0">{e(CATS[lead['cat']]['name'])}</p>
 <h2><a href="{a_url(lead)}">{e(lead['title'])}</a></h2>
 <p class="sum">{e(cut(lead['summary'], 160))}</p>
-<p class="note"><span class="src">뉴스와이어 제공</span> {short_date(lead['pub'])}</p></article>"""
+<p class="note">{short_date(lead['pub'])}</p></article>"""
     else:
         lead_html = f'<article><figure class="pic">{ILLUST}</figure><h2 style="margin-top:16px">곧 소식을 전해 드립니다</h2></article>'
 
@@ -136,7 +136,7 @@ def build_home():
     secs = ""
     for c in cfg["categories"]:
         rows = [a for a in articles if a["cat"] == c["id"]][:n]
-        items = "".join(f'<li><a href="{a_url(a)}"><b>{e(a["title"])}</b></a><small><span class="src">뉴스와이어 제공</span> {short_date(a["pub"])}</small></li>' for a in rows)
+        items = "".join(f'<li><a href="{a_url(a)}"><b>{e(a["title"])}</b></a><small>{short_date(a["pub"])}</small></li>' for a in rows)
         secs += f'<div class="sec"><h3>{e(c["name"])}<a href="/{c["id"]}/">더보기</a></h3><ul>{items or "<li class=empty>준비 중입니다.</li>"}</ul></div>'
 
     cards = "".join(f'<a class="card" href="/notice/{x["slug"]}.html"><span>{e(x["kind"])}</span><b>{e(x["title"])}</b><small>{e(cut(x["summary"], 40) or x["date"])}</small></a>' for x in notices[:3])
@@ -144,7 +144,7 @@ def build_home():
         cards = '<div class="card"><b>준비 중입니다</b><small>곧 강좌 소식을 전해 드립니다.</small></div>'
 
     body = f"""<section class="lead w">{lead_html}<aside class="latest"><h3>최신 기사</h3><ol>{latest}</ol></aside></section>
-<p class="auto w">분야별 보도자료는 매일 자동으로 업데이트됩니다. 보도자료는 제공처가 배포한 내용을 그대로 싣고 출처와 원문 링크를 표시합니다.</p>
+<p class="auto w">분야별 소식은 매일 업데이트됩니다.</p>
 <section class="secs w">{secs}</section>
 <section class="people"><div class="w"><div><h2>{e(NOTICE)}</h2><p>{e(cfg.get('notice_intro', ''))}</p><a class="more" href="/notice/">전체 보기 →</a></div>
 <div class="cards">{cards}</div></div></section>"""
@@ -155,7 +155,7 @@ def build_home():
 def list_item(a):
     th = f'<div class="th">{thumb_img(a["thumb"])}</div>' if a.get("thumb") else ""
     return (f'<li class="{"" if th else "nothumb"}">{th}<div><a href="{a_url(a)}"><b>{e(a["title"])}</b></a>'
-            f'<p>{e(cut(a["summary"], 110))}</p><span class="note"><span class="src">뉴스와이어 제공</span> {short_date(a["pub"])}</span></div></li>')
+            f'<p>{e(cut(a["summary"], 110))}</p><span class="note">{short_date(a["pub"])}</span></div></li>')
 
 
 def build_categories():
@@ -173,12 +173,19 @@ def build_articles():
         c = CATS[a["cat"]]
         rel = [x for x in articles if x["cat"] == a["cat"] and x["id"] != a["id"]][:5]
         rel_html = "".join(f'<li class="nothumb"><div><a href="{a_url(x)}"><b>{e(x["title"])}</b></a></div></li>' for x in rel)
+        if a.get("body"):
+            content = "".join(
+                f'<figure><img src="{e(b["src"])}" alt="{e(b.get("cap", ""))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'
+                + (f'<figcaption>{e(b["cap"])}</figcaption>' if b.get("cap") else "") + "</figure>"
+                if b["t"] == "img" else f"<p>{e(b['x'])}</p>"
+                for b in a["body"])
+        else:
+            content = f"{thumb_img(a.get('thumb'), 'thumb')}<p>{e(a['summary'])}</p>"
         body = f"""<article class="art"><a class="tag" href="/{c['id']}/">{e(c['name'])}</a>
 <h1>{e(a['title'])}</h1>
-<div class="meta">{a['pub'][:10].replace('-', '.')} {a['pub'][11:16]} · <span class="src">뉴스와이어 제공</span></div>
-<div class="body">{thumb_img(a.get('thumb'), 'thumb')}<p>{e(a['summary'])}</p></div>
-<div class="box">이 기사는 뉴스와이어를 통해 배포된 보도자료입니다. 전체 내용은 원문에서 볼 수 있습니다.<br>
-<a class="btn" href="{e(a['link'])}" target="_blank" rel="noopener">원문 전체 보기 (뉴스와이어)</a></div>
+<div class="meta">{a['pub'][:10].replace('-', '.')} {a['pub'][11:16]}</div>
+<div class="body">{content}</div>
+<p class="srcline">출처: <a href="{e(a['link'])}" target="_blank" rel="noopener">보도자료 원문</a></p>
 {f'<section class="rel"><h2>{e(c["name"])} 다른 기사</h2><ul class="list">{rel_html}</ul></section>' if rel_html else ''}</article>"""
         write(f"a/{a['id']}.html", page(a["title"], body, a["cat"], cut(a["summary"], 120)))
 

@@ -73,6 +73,79 @@ def parse_feed(data):
     return items
 
 
+BLOCK = re.compile(r"<\s*(br|/p|p|/div|div|/li|li|/figcaption|/h[1-6]|h[1-6]|/tr|/table)\b[^>]*>", re.I)
+
+
+def abs_url(src):
+    src = html.unescape(src.strip())
+    if src.startswith("//"):
+        return "https:" + src
+    if src.startswith("/"):
+        return "https://www.newswire.co.kr" + src
+    return src
+
+
+def extract_body(raw):
+    """보도자료 페이지 HTML에서 본문(문단·사진)만 꺼낸다. 내용은 고치지 않는다."""
+    m = re.search(r"--\(\s*(?:<a[^>]*>\s*)?뉴스와이어\s*(?:</a>\s*)?\)--", raw)
+    if not m:
+        return None
+    start = raw.rfind(">", 0, m.start()) + 1
+    ends = [i for i in (raw.find(k, m.end()) for k in ("웹사이트:", "<h6", "연락처", "이 회사 보도자료")) if i > 0]
+    end = min(ends) if ends else m.end() + 30000
+    chunk = re.sub(r"(?is)<(script|style|button|svg)[^>]*>.*?</\1>", " ", raw[start:end])
+
+    imgs = []
+
+    def img_mark(mm):
+        tag = mm.group(0)
+        src = re.search(r'(?:data-src|data-original|src)\s*=\s*["\']([^"\']+)', tag)
+        alt = re.search(r'alt\s*=\s*["\']([^"\']*)', tag)
+        if not src or re.search(r"logo|icon|blank|spacer", src.group(1), re.I):
+            return " "
+        imgs.append((abs_url(src.group(1)), html.unescape(alt.group(1)).strip() if alt else ""))
+        return f"\n\x00IMG{len(imgs) - 1}\x00\n"
+
+    chunk = re.sub(r"<img\b[^>]*>", img_mark, chunk, flags=re.I)
+    chunk = BLOCK.sub("\n", chunk)
+    chunk = re.sub(r"<[^>]+>", "", chunk)
+    chunk = html.unescape(chunk)
+
+    body, last_alt = [], None
+    for line in chunk.split("\n"):
+        line = re.sub(r"[ \t ]+", " ", line).strip()
+        if not line:
+            continue
+        mm = re.fullmatch(r"\x00IMG(\d+)\x00", line)
+        if mm:
+            src, alt = imgs[int(mm.group(1))]
+            body.append({"t": "img", "src": src, "cap": alt})
+            last_alt = alt
+            continue
+        if last_alt and line == last_alt:  # 사진 설명 줄은 캡션으로 이미 들어감
+            last_alt = None
+            continue
+        last_alt = None
+        body.append({"t": "p", "x": line})
+    if not any(b["t"] == "p" for b in body):
+        return None
+    return body
+
+
+def fetch_body(item, from_dir):
+    try:
+        if from_dir:
+            raw = (Path(from_dir) / f"page_{item['id']}.html").read_text(encoding="utf-8")
+        else:
+            req = urllib.request.Request(item["link"], headers={"User-Agent": "Mozilla/5.0 (hoebok-news)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                raw = r.read().decode("utf-8", "replace")
+        return extract_body(raw)
+    except Exception as e:
+        print(f"[경고] 본문을 가져오지 못함: {item['link']} ({e})")
+        return None
+
+
 def matches(item, words):
     text = item["title"] + " " + item["summary"]
     return any(w in text for w in words)
@@ -125,6 +198,20 @@ def main():
             seen.add(it["id"])
             added.append(it)
         print(f"{cat['name']}: {len(picked)}건 추가 (후보 {len(cands)}건)")
+
+    # 본문 채우기: 새 기사 + 아직 본문이 없는 기사(한 번에 최대 10건)
+    tries = 0
+    for a in articles:
+        if a.get("body") or a.get("body_tries", 0) >= 3 or tries >= 10:
+            continue
+        tries += 1
+        body = fetch_body(a, from_dir)
+        if body:
+            a["body"] = body
+            a.pop("body_tries", None)
+        else:
+            a["body_tries"] = a.get("body_tries", 0) + 1
+    print(f"본문 가져오기 시도 {tries}건")
 
     keep = int(cfg.get("keep_per_category", 300))
     trimmed = []
