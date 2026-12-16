@@ -1,0 +1,58 @@
+media:
+  input: static/uploads
+  output: /uploads
+
+content:
+  - name: notices
+    label: 교육원 소식
+    type: collection
+    path: content/notices
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, category, date]
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 날짜
+        type: date
+        required: true
+      - name: category
+        label: 종류
+        type: select
+        options:
+          values: [강좌 안내, 수강생 모집, 교육원 공지, 교육 현장]
+      - name: summary
+        label: 한 줄 요약
+        type: string
+      - name: image
+        label: 대표 사진
+        type: image
+      - name: draft
+        label: 숨기기(임시 저장)
+        type: boolean
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: info
+    label: 하단 등록정보
+    type: file
+    path: content/info.json
+    format: json
+    fields:
+      - { name: registration_no, label: 등록번호 (예 서울, 아12345), type: string }
+      - { name: registered_on, label: 등록일, type: string }
+      - { name: first_issued_on, label: 발행일, type: string }
+      - { name: publisher, label: 발행인, type: string }
+      - { name: editor, label: 편집인, type: string }
+      - { name: address, label: 발행소 주소, type: string }
+      - { name: phone, label: 전화, type: string }
+      - { name: youth_officer, label: 청소년보호책임자, type: string }
+      - { name: email, label: 기사제보 이메일, type: string }
