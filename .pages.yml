@@ -3,6 +3,54 @@ media:
   output: /uploads
 
 content:
+  - name: articles
+    label: 기사 쓰기 (사회·건강)
+    type: collection
+    path: content/articles
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, category, date]
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 날짜
+        type: date
+        required: true
+      - name: category
+        label: 면
+        type: select
+        required: true
+        options:
+          values: [사회, 건강]
+      - name: summary
+        label: 한 줄 요약 (비우면 본문 앞부분)
+        type: string
+      - name: image
+        label: 대표 사진
+        type: image
+      - name: source_name
+        label: 참고한 자료 (예 국가평생교육진흥원 보도자료)
+        type: string
+      - name: source_url
+        label: 참고 자료 주소
+        type: string
+      - name: license
+        label: 이용 조건 (예 공공누리 제1유형)
+        type: string
+      - name: draft
+        label: 숨기기(임시 저장)
+        type: boolean
+      - name: body
+        label: 본문
+        type: rich-text
+
   - name: notices
     label: 교육원 소식
     type: collection
