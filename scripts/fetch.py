@@ -158,10 +158,36 @@ def main():
 
     cfg = load_json(ROOT / "config.json", {})
     articles = load_json(DATA, [])
+    # 예전 분류(상담·교육 등) 기사를 새 분류로 옮기고, 맞는 곳이 없으면 뺀다
+    legacy = cfg.get("legacy_categories", {})
+    cat_ids = {c["id"] for c in cfg.get("categories", [])}
+    for a in articles:
+        a["cat"] = legacy.get(a["cat"], a["cat"])
+    articles = [a for a in articles if a["cat"] in cat_ids]
     seen = {a["id"] for a in articles}
-    today = dt.datetime.now(KST).date().isoformat()
+    now = dt.datetime.now(KST)
+    today = now.date().isoformat()
     limit = int(cfg.get("per_category_per_day", 2))
     exclude = cfg.get("exclude_keywords", [])
+
+    # 비율 안전장치: 최근 N일 직접 쓴 기사 수에 맞춰 자동 기사 수를 제한
+    budget = None
+    if cfg.get("ratio_guard", True):
+        days = int(cfg.get("ratio_window_days", 7))
+        r = float(cfg.get("min_own_ratio", 0.3))
+        since = (now.date() - dt.timedelta(days=days - 1)).isoformat()
+        own = 0
+        for p in (ROOT / "content" / "articles").glob("*.md"):
+            head = p.read_text(encoding="utf-8")[:2000]
+            if re.search(r"^draft:\s*true", head, re.M):
+                continue
+            m = re.search(r"^date:\s*['\"]?(\d{4}-\d{2}-\d{2})", head, re.M)
+            if (m.group(1) if m else p.name[:10]) >= since:
+                own += 1
+        auto_recent = sum(1 for a in articles if a.get("added", "") >= since)
+        allowed = int(own * (1 - r) / r + 1e-9)
+        budget = max(0, allowed - auto_recent)
+        print(f"[안전장치] 최근 {days}일 직접 기사 {own}건 → 자동 기사 허용 {allowed}건, 이미 {auto_recent}건, 남은 {budget}건")
 
     cache = {}
 
@@ -178,8 +204,10 @@ def main():
     for cat in cfg.get("categories", []):
         done_today = sum(1 for a in articles if a["cat"] == cat["id"] and a.get("added") == today)
         need = limit - done_today
+        if budget is not None:
+            need = min(need, budget)
         if need <= 0:
-            print(f"{cat['name']}: 오늘 {done_today}건 이미 채움")
+            print(f"{cat['name']}: 추가 없음 (오늘 {done_today}건, 안전장치 남은 허용 {budget})")
             continue
         pool = {}
         for url in cat.get("feeds", []):
@@ -197,6 +225,8 @@ def main():
             articles.append(it)
             seen.add(it["id"])
             added.append(it)
+            if budget is not None:
+                budget -= 1
         print(f"{cat['name']}: {len(picked)}건 추가 (후보 {len(cands)}건)")
 
     # 본문 채우기: 새 기사 + 아직 본문이 없는 기사(한 번에 최대 10건)

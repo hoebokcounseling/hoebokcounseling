@@ -1,43 +1,42 @@
 {
   "site_name": "회복상담교육 뉴스",
   "tagline": "마음을 돌보고 배움을 잇는 상담·교육 전문 인터넷신문",
-  "site_url": "https://example.kr",
+  "site_url": "https://rcinews.kr",
   "notice_name": "교육원 소식",
   "notice_intro": "회복상담교육원이 직접 전하는 강좌 안내, 수강생 모집, 교육 현장 이야기입니다.",
+  "own_byline": "회복상담교육 뉴스",
+
   "per_category_per_day": 2,
+  "ratio_guard": true,
+  "min_own_ratio": 0.3,
+  "ratio_window_days": 7,
+
   "keep_per_category": 300,
-  "home_per_category": 4,
+  "home_per_category": 6,
   "list_per_page": 60,
+
   "categories": [
     {
-      "id": "counsel",
-      "name": "상담·심리",
+      "id": "society",
+      "name": "사회",
+      "feeds": [
+        "https://api.newswire.co.kr/rss/industry/1100",
+        "https://api.newswire.co.kr/rss/industry/1900"
+      ],
+      "keywords": ["교육", "진로", "평생교육", "평생학습", "학교", "청소년", "취업", "자격", "학습", "대학", "강좌", "직업", "일자리", "돌봄", "복지"]
+    },
+    {
+      "id": "health",
+      "name": "건강",
       "feeds": [
         "https://api.newswire.co.kr/rss/industry/1000",
         "https://api.newswire.co.kr/rss/industry/1900",
         "https://api.newswire.co.kr/rss/industry/1100",
         "https://api.newswire.co.kr/rss/all"
       ],
-      "keywords": ["상담", "심리", "마음", "정신건강", "우울", "불안", "스트레스", "트라우마", "치유", "회복", "중독", "자살예방", "번아웃", "감정", "부모교육", "가족", "부부"]
-    },
-    {
-      "id": "edu",
-      "name": "교육·진로",
-      "feeds": ["https://api.newswire.co.kr/rss/industry/1100"],
-      "keywords": []
-    },
-    {
-      "id": "social",
-      "name": "사회·복지",
-      "feeds": ["https://api.newswire.co.kr/rss/industry/1900"],
-      "keywords": []
-    },
-    {
-      "id": "it",
-      "name": "IT·디지털",
-      "feeds": ["https://api.newswire.co.kr/rss/industry/600"],
-      "keywords": []
+      "keywords": ["심리", "정신건강", "상담", "우울", "불안", "스트레스", "마음건강", "트라우마", "중독", "자살예방", "번아웃", "치유", "감정"]
     }
   ],
+  "legacy_categories": { "counsel": "health", "edu": "society", "social": "society" },
   "exclude_keywords": ["카지노", "도박", "성인", "대출", "코인", "가상자산"]
 }
