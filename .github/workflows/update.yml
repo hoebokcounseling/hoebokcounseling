@@ -34,7 +34,6 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 보도자료 가져오기
-        if: github.event_name != 'push'
         run: python scripts/fetch.py
 
       - name: 홈페이지 만들기
