@@ -134,6 +134,11 @@ def write(rel, html):
 def thumb_img(src, cls=""):
     if not src:
         return ""
+    if "/thumb/" in src:  # 뉴스와이어 80px 썸네일 대신 640px 사용, 실패하면 원래 썸네일
+        hi = src.replace("/thumb/", "/thumb_640/")
+        return (f'<img src="{e(hi)}" alt="" loading="lazy" referrerpolicy="no-referrer" '
+                f'onerror="if(!this.dataset.f){{this.dataset.f=1;this.src=\'{e(src)}\'}}else{{this.remove()}}"'
+                f'{f" class={cls}" if cls else ""}>')
     return f'<img src="{e(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"{f" class={cls}" if cls else ""}>'
 
 
@@ -141,7 +146,10 @@ def thumb_img(src, cls=""):
 def build_home():
     lead = next((x for x in items if x["thumb"]), items[0] if items else None)
     if lead:
-        big = lead["thumb"].replace("/thumb/", "/") if lead["kind"] == "auto" else lead["thumb"]
+        big = lead["thumb"]
+        if lead["kind"] == "auto":
+            body_imgs = [b.get("src") for b in (lead.get("body") or []) if b.get("t") == "img" and b.get("src")]
+            big = body_imgs[0] if body_imgs else lead["thumb"].replace("/thumb/", "/thumb_640/")
         img = ""
         if big:
             img = (f'<img src="{e(big)}" alt="" referrerpolicy="no-referrer" '
