@@ -6,7 +6,7 @@
   "notice_intro": "회복상담교육원이 직접 전하는 강좌 안내, 수강생 모집, 교육 현장 이야기입니다.",
   "own_byline": "회복상담교육 뉴스",
 
-  "per_category_per_day": 2,
+  "per_category_per_day": 1,
   "ratio_guard": true,
   "min_own_ratio": 0.3,
   "ratio_window_days": 7,
