@@ -75,7 +75,7 @@ for p, meta, body in read_md("articles"):
         "kind": "own", "cat": cat, "title": str(meta.get("title") or p.stem), "summary": summary, "pub": pub,
         "thumb": str(meta.get("image") or ""), "url": f"/n/{slug_of(p)}.html", "slug": slug_of(p),
         "html": html, "source_name": str(meta.get("source_name") or ""), "source_url": str(meta.get("source_url") or ""),
-        "license": str(meta.get("license") or ""),
+        "license": str(meta.get("license") or ""), "image_caption": str(meta.get("image_caption") or ""),
     })
 items.sort(key=lambda x: x["pub"], reverse=True)
 
@@ -224,7 +224,9 @@ def build_articles():
             meta, src = when, f'<p class="srcline">출처: <a href="{e(x["link"])}" target="_blank" rel="noopener">보도자료 원문</a></p>'
             rel_path = f"a/{x['id']}.html"
         else:
-            img = f'<img src="{e(x["thumb"])}" alt="">' if x["thumb"] else ""
+            img = f'<img src="{e(x["thumb"])}" alt="{e(x["image_caption"])}">' if x["thumb"] else ""
+            if img and x["image_caption"]:
+                img = f'<figure>{img}<figcaption>{e(x["image_caption"])}</figcaption></figure>'
             content = img + x["html"]
             meta = f"{when} · {e(BYLINE)}"
             src = ""
